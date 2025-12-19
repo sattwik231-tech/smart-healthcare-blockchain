@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# CSV generated data (optional)
+patient_data.csv
+patient_data_with_anomaly.csv
+
+# Docker
+*.log
+
+# OS
+.DS_Store

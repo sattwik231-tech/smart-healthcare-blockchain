@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  node1:
+    build: ./blockchain_node
+    container_name: sh_node1
+    environment:
+      - PORT=5001
+    ports:
+      - "5001:5001"
+    volumes:
+      - node1_data:/app/data
+
+  node2:
+    build: ./blockchain_node
+    container_name: sh_node2
+    environment:
+      - PORT=5002
+    ports:
+      - "5002:5002"
+    volumes:
+      - node2_data:/app/data
+
+  node3:
+    build: ./blockchain_node
+    container_name: sh_node3
+    environment:
+      - PORT=5003
+    ports:
+      - "5003:5003"
+    volumes:
+      - node3_data:/app/data
+
+volumes:
+  node1_data:
+  node2_data:
+  node3_data:
