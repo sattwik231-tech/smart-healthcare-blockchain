@@ -1,43 +1,37 @@
 import csv
 
+from health_ml_model import predict_health_status, train_model
+
+
 INPUT_FILE = "patient_data.csv"
 OUTPUT_FILE = "patient_data_with_anomaly.csv"
 
-print("Analyzing patient health data...\n")
+
+metadata = train_model(force=True)
+print("Analyzing patient health data with Random Forest...\n")
+print(f"Model accuracy: {metadata['accuracy'] * 100:.2f}%")
 
 with open(INPUT_FILE, "r") as infile, open(OUTPUT_FILE, "w", newline="") as outfile:
     reader = csv.DictReader(infile)
 
-    # Add new fields
-    fieldnames = reader.fieldnames + ["anomaly_detected", "alerts"]
+    fieldnames = reader.fieldnames + [
+        "anomaly_detected",
+        "ml_confidence",
+        "alerts",
+        "suggestions",
+    ]
     writer = csv.DictWriter(outfile, fieldnames=fieldnames)
     writer.writeheader()
 
     for row in reader:
-        alerts = []
+        result = predict_health_status(row)
 
-        heart_rate = int(row["heart_rate"])
-        temperature = float(row["temperature"])
-        spo2 = int(row["spo2"])
+        row["anomaly_detected"] = result["anomaly_detected"]
+        row["ml_confidence"] = result["confidence"]
+        row["alerts"] = ", ".join(result["alerts"]) if result["alerts"] else "None"
+        row["suggestions"] = " | ".join(result["suggestions"])
 
-        if heart_rate > 100 or heart_rate < 60:
-            alerts.append("Abnormal Heart Rate")
-
-        if temperature > 38.0:
-            alerts.append("Fever")
-
-        if spo2 < 92:
-            alerts.append("Low Oxygen Level")
-
-        # Add anomaly flag
-        anomaly_detected = True if alerts else False
-
-        row["anomaly_detected"] = anomaly_detected
-        row["alerts"] = ", ".join(alerts) if alerts else "None"
-
-        # Print alert for monitoring
-        if anomaly_detected:
-            print("⚠ ALERT:", alerts, "| Data:", row)
+        if result["anomaly_detected"]:
+            print("ALERT:", row["alerts"], "| Confidence:", result["confidence"], "| Data:", row)
 
         writer.writerow(row)
-

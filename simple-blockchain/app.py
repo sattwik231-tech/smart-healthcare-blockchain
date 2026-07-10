@@ -21,15 +21,20 @@ class Blockchain:
         self.chain.append(block)
         return block
 
-    def add_health_record(self, patient_id, heart_rate, spo2, bp, temperature):
-        self.current_transactions.append({
+    def add_health_record(self, patient_id, heart_rate, spo2, bp, temperature, ml_insights=None):
+        record = {
             'patient_id': patient_id,
             'heart_rate': heart_rate,
             'spo2': spo2,
             'bp': bp,
             'temperature': temperature,
             'timestamp': time()
-        })
+        }
+
+        if ml_insights:
+            record['ml_insights'] = ml_insights
+
+        self.current_transactions.append(record)
         return self.last_block['index'] + 1
 
 
@@ -62,10 +67,22 @@ def add_health():
         values['heart_rate'],
         values['spo2'],
         values['bp'],
-        values['temperature']
+        values['temperature'],
+        {
+            'confidence': values.get('ml_confidence'),
+            'alerts': values.get('alerts', []),
+            'suggestions': values.get('suggestions', [])
+        }
     )
 
-    return jsonify({'message': f'Health record will be added to Block {index}'}), 201
+    block = blockchain.new_block(proof=12345)
+
+    return jsonify({
+        'message': 'Anomaly health record added and mined successfully',
+        'transaction_target_block': index,
+        'mined_block_index': block['index'],
+        'block_hash': blockchain.hash(block)
+    }), 201
 
 
 @app.route('/mine', methods=['GET'])

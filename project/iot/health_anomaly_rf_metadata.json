@@ -1,0 +1,13 @@
+{
+  "model": "RandomForestClassifier",
+  "features": [
+    "heart_rate",
+    "temperature",
+    "spo2",
+    "systolic_bp",
+    "diastolic_bp"
+  ],
+  "accuracy": 0.9967,
+  "training_rows": 3000,
+  "project_csv_rows": 0
+}
